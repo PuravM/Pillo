@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pillo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">💊</span>
+      <div>
+        <h1>Pillo</h1>
+        <p class="tagline">Your medicines, checked and explained.</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span id="mode" class="badge"></span>
+      <span class="patient">Margaret Ellis, 74 <em>(fictional)</em></span>
+    </div>
+  </header>
+
+  <p class="disclaimer">Prototype with synthetic data. Not medical advice. In an emergency call 911.</p>
+
+  <main>
+    <section id="step-scan">
+      <h2><span class="num">1</span> Scan your bottles</h2>
+      <p class="hint">Take a photo of each medicine label, including ones you buy without a prescription.</p>
+      <div class="row">
+        <label class="button">Upload label photos<input id="label-files" type="file" accept="image/*" multiple hidden /></label>
+        <button id="use-samples" class="secondary">Use Margaret's 5 sample bottles</button>
+      </div>
+      <div id="thumbs" class="thumbs"></div>
+      <p id="scan-status" class="status"></p>
+    </section>
+
+    <section id="step-confirm">
+      <h2><span class="num">2</span> Check what Pillo read</h2>
+      <p class="hint">AI can misread labels. Compare each one with the bottle, fix anything wrong, then tick it.</p>
+      <div id="meds"></div>
+      <button id="add-med" class="secondary">+ Add a medicine by hand</button>
+    </section>
+
+    <section id="step-visit">
+      <h2><span class="num">3</span> Record your visit</h2>
+      <p class="hint">Record what your doctor or pharmacist says about your medicines. Pillo suggests updates; you decide.</p>
+      <div class="row">
+        <button id="record">● Record</button>
+        <label class="button secondary">Upload audio<input id="audio-file" type="file" accept="audio/*" hidden /></label>
+        <button id="use-sample-visit" class="secondary">Use sample cardiology visit</button>
+      </div>
+      <p id="visit-status" class="status"></p>
+      <textarea id="transcript" rows="7" placeholder="The transcript appears here. You can also type or paste it."></textarea>
+      <button id="find-changes">Find medicine changes</button>
+      <div id="changes"></div>
+    </section>
+
+    <section id="step-check">
+      <h2><span class="num">4</span> Check my medicines</h2>
+      <p class="hint">Pillo checks your confirmed list with fixed safety rules, then makes a plan to take to your pharmacist.</p>
+      <button id="check">Check my medicines</button>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
