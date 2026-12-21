@@ -1,0 +1,18 @@
+{
+  "name": "pillo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pillo: medicine label scanner, visit recorder and safety checker (prototype, synthetic data)",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "labels": "node scripts/make-labels.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  }
+}
