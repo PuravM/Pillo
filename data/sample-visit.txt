@@ -1,0 +1,6 @@
+Doctor: Good to see you, Margaret. Your heart monitor showed atrial fibrillation, so I want to lower your risk of a stroke. I'm going to start you on warfarin 5 mg, one tablet once a day in the evening. We'll check your INR blood test next week.
+Patient: Okay.
+Doctor: Your blood pressure is still a little high, so let's increase the lisinopril to 20 mg once a day. Keep taking the metformin as before.
+Patient: I've been sleeping badly lately.
+Doctor: Let's talk about sleep properly at your next visit. Any other questions?
+Patient: No, I think that's everything.

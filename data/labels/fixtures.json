@@ -1,0 +1,56 @@
+{
+  "_note": "Mock AI output for each sample label image, keyed by file name. Lisinopril is deliberately misread as 40 mg (label says 10 mg) to show why the patient must confirm.",
+  "1-lisinopril": {
+    "drugName": "Lisinopril",
+    "ingredients": [{ "name": "lisinopril", "mg": 40 }],
+    "unitsPerDose": 1,
+    "timesPerDay": 1,
+    "asNeeded": false,
+    "directions": "Take 1 tablet by mouth once daily",
+    "prescriber": "Dr. Anika Patel",
+    "unsureFields": ["ingredients"]
+  },
+  "2-metformin": {
+    "drugName": "Metformin",
+    "ingredients": [{ "name": "metformin", "mg": 500 }],
+    "unitsPerDose": 1,
+    "timesPerDay": 2,
+    "asNeeded": false,
+    "directions": "Take 1 tablet by mouth twice daily with meals",
+    "prescriber": "Dr. Lucas Chen",
+    "unsureFields": []
+  },
+  "3-ibuprofen": {
+    "drugName": "Ibuprofen",
+    "ingredients": [{ "name": "ibuprofen", "mg": 200 }],
+    "unitsPerDose": 2,
+    "timesPerDay": 3,
+    "asNeeded": true,
+    "directions": "Take 2 tablets every 6 hours as needed. Max 6 tablets in 24 hours",
+    "prescriber": "Over the counter",
+    "unsureFields": []
+  },
+  "4-acetaminophen-pm": {
+    "drugName": "Nighttime Pain Relief",
+    "ingredients": [
+      { "name": "acetaminophen", "mg": 500 },
+      { "name": "diphenhydramine", "mg": 25 }
+    ],
+    "unitsPerDose": 2,
+    "timesPerDay": 1,
+    "asNeeded": false,
+    "directions": "Take 2 caplets at bedtime",
+    "prescriber": "Over the counter",
+    "unsureFields": []
+  },
+  "5-acetaminophen-es": {
+    "drugName": "Extra Strength Pain Reliever",
+    "ingredients": [{ "name": "acetaminophen", "mg": 500 }],
+    "unitsPerDose": 2,
+    "timesPerDay": 3,
+    "asNeeded": true,
+    "directions": "Take 2 caplets every 6 hours as needed. Max 6 caplets in 24 hours",
+    "prescriber": "Over the counter",
+    "unsureFields": []
+  }
+}

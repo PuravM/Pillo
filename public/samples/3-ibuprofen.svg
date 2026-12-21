@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260" viewBox="0 0 520 260" font-family="Helvetica, Arial, sans-serif" fill="#111">
+  <rect width="520" height="260" rx="14" fill="#fff7e8" stroke="#333" stroke-width="2"/>
+  <rect width="520" height="44" rx="14" fill="#c2410c"/>
+  <rect y="30" width="520" height="14" fill="#c2410c"/>
+  <text x="24" y="29" font-size="15" font-weight="700" fill="#fff">OVER THE COUNTER</text>
+  <text x="24" y="78" font-size="14" fill="#555">Owner: MARGARET ELLIS (FICTIONAL)</text>
+  <text x="24" y="118" font-size="20" font-weight="700">IBUPROFEN 200 MG TABLETS (NSAID)</text>
+  <text x="24" y="148" font-size="16" font-weight="400">Pain reliever / fever reducer</text>
+  <text x="24" y="178" font-size="16" font-weight="400">Take 2 tablets every 6 hours as needed</text>
+  <text x="24" y="208" font-size="16" font-weight="400">Do not exceed 6 tablets in 24 hours</text>
+</svg>
