@@ -53,7 +53,7 @@ npm test         # runs 11 tests
 |---|---|---|
 | 0:00 | Show the page | "Margaret is 74 (fictional). She takes 5 medicines from 2 doctors and the shop. Nobody sees the whole list." |
 | 0:30 | **Use Margaret's 5 sample bottles** | "Pillo reads each label with AI." |
-| 1:00 | Point at the yellow lisinopril field | "The AI misread 10 mg as 40 mg and flagged it was unsure. This is why the patient confirms every label." Fix it to 10, tick all cards. |
+| 1:00 | Point at the yellow lisinopril field | "The AI misread 10 mg as 40 mg and flagged it was unsure. The check button stays locked until Margaret fixes or confirms that field." Fix it to 10, then press **I checked this against the bottle** on each card. |
 | 1:45 | **Use sample cardiology visit**, then **Find medicine changes** | "The cardiologist starts warfarin and raises lisinopril. Each suggested change shows the exact words it came from. If the AI invents a change, the words won't be in the transcript and Pillo ignores it." |
 | 2:30 | **Accept** both | "Nothing changes until Margaret says yes." |
 | 2:45 | **Check my medicines** | "Two red flags. Her two acetaminophen products add up to 4,000 mg a day. And the new warfarin clashes with the ibuprofen the cardiologist didn't know about." |
@@ -75,7 +75,7 @@ npm test         # runs 11 tests
 
 ## 5. How it's built
 
-**Stack:** Node + Express server, plain HTML/CSS/JS page, no build step, no database. Everything is stored in the page's memory; refreshing clears it.
+**Stack:** Node + Express server, plain HTML/CSS/JS page, no build step, no database. The list, visit notes and settings are saved in the browser (localStorage), so a refresh keeps them; "Start over" clears them (the light/dark and text-size choices stay). Nothing is stored on the server.
 
 ```
 Pillo/
@@ -84,9 +84,9 @@ Pillo/
 │   ├── ai.js         # The AI layer: prompts, mock mode, guardrails, Gemini client
 │   └── rules.js      # The safety rules. Decides every flag.
 ├── public/
-│   ├── index.html    # The page: 4 numbered sections
-│   ├── app.js        # Page logic: scan, confirm, record, check
-│   ├── styles.css    # Styling (also a print layout)
+│   ├── index.html    # The page: home (what Pillo does) + 4 tabs: Scan, Review, Visit, Results
+│   ├── app.js        # Page logic: tab navigation (URL hash), scan, confirm, record, check
+│   ├── styles.css    # Styling: Peel-inspired colour tokens, Lexend font, dark mode, print layout
 │   └── samples/      # 5 fictional pill bottle labels (SVG)
 ├── data/
 │   ├── labels/fixtures.json   # What the mock AI "reads" from each sample label
@@ -97,6 +97,13 @@ Pillo/
 │   └── ai.test.js    # 4 tests for the AI layer and guardrails
 └── .env.example      # GEMINI_API_KEY (server-side only)
 ```
+
+### The page
+
+- **Home** explains what Pillo does (an animated shelf of Margaret's bottles flags the acetaminophen overlap), then **four tabs**: Scan, Review, Visit, Results. The URL hash (`#review`) picks the tab, so the browser back button works. On phones the tabs become a bottom bar.
+- **Built for older eyes:** Lexend font (designed for easy reading), 56 px buttons, a larger-text button (AA), and dark mode (moon/sun button; follows the device setting until you choose).
+- **Accessibility:** colour contrast meets WCAG AA in both themes, keyboard focus is visible and moves to each page's heading, and animations stop if the device asks for reduced motion.
+- **Print** shows only the results and the medicine table, black on white.
 
 ### Who does what
 
@@ -121,9 +128,11 @@ Pillo/
 
 ### Step 2: Confirm
 
-- Each medicine becomes an editable card.
-- Fields in `unsureFields` are highlighted yellow ("AI unsure, check the bottle").
-- Editing any field un-ticks the card. Only ticked cards are checked in step 4.
+- Each medicine becomes an editable card, with the label photo next to the fields (click it to see it full size).
+- Fields in `unsureFields` get an amber stripe and "Pillo wasn't sure. Check this on the bottle."
+- **The card can't be checked while an unsure field is untouched.** The patient must edit it or tap "This matches the bottle" (`blockedReason()` in `app.js`). A card with no medicine name is also blocked.
+- Checked cards fold into a short summary; the page moves to the next unchecked card. **Edit** opens a card again and un-checks it.
+- Editing any field un-checks the card. Only checked cards are sent to step 4.
 - "Add a medicine by hand" covers anything the scanner missed.
 
 ### Step 3: Record visit
@@ -147,7 +156,7 @@ Pillo/
 4. `ai.explainPlan()` writes the schedule.
    - **Mock:** a template groups medicines into Morning / Afternoon / Evening / Bedtime / As needed.
    - **Live:** Gemini writes it, then a wording filter blocks phrases like "safe to", "stop taking", "increase your dose". If blocked or if the AI fails, Pillo falls back to the template.
-5. Page shows: an urgent banner if any red flag exists, each flag, questions for the pharmacist, the schedule, and a Print button.
+5. Page shows: an urgent banner if any red flag exists, each flag, questions for the pharmacist, the schedule, the full medicine table, and **Print for my pharmacist**. If the list changes after a check, a notice says the results are out of date.
 
 ---
 
@@ -175,7 +184,7 @@ Flags are sorted red first. Each flag has: `id`, `level`, `title`, `detail`, `qu
 ## 8. AI guardrails
 
 1. **The AI extracts; it never judges.** No flag comes from the model.
-2. **Patient confirmation.** Nothing the AI reads is used until the patient ticks it.
+2. **Patient confirmation.** Nothing the AI reads is used until the patient confirms it. A field the AI was unsure about must be edited or confirmed on its own first.
 3. **Quote check.** Every visit change must point to real words in the transcript.
 4. **Accept or reject.** Visit changes are suggestions only.
 5. **Wording filter.** Schedule text can't say "safe" or tell the patient to stop or change a dose.
@@ -262,7 +271,7 @@ The quote check. The change must quote real transcript words or it's not applied
 That's not caught yet. The transcript is visible and editable, and medicines can be added by hand. A real version would confirm against the pharmacy's records.
 
 **What if the patient just ticks everything?**
-Real risk. Options: require editing or tapping the unsure field, show the label photo next to the field, user testing.
+I found this myself while testing: I marked lisinopril as checked while it still said 40 mg. Now the check button stays locked until every unsure field is edited or confirmed on its own, and the label photo sits next to the fields. A patient can still confirm a wrong value, so the real fix is barcode/NDC lookup plus user testing.
 
 **Why does "no flags" not mean safe?**
 The rule set is tiny. The page says so explicitly. A real product needs a licensed drug database reviewed by pharmacists.
@@ -283,10 +292,10 @@ Fabric combines conversational AI with physician-written clinical logic. Pillo u
 - About 10 drugs and 5 interaction rules. Demo only.
 - Mock mode can't really read labels or audio.
 - Live mode is untested.
-- No saving: refreshing the page loses everything.
+- Saving is browser-only (localStorage): no accounts, no sync between devices, and uploaded label photos aren't kept after a refresh (the sample ones are).
 - No login, no pharmacist view, no reminders.
 - The mock change parser only knows drugs in `SYNONYMS`.
-- UI was syntax-checked and the API was tested end to end, but the full page flow needs a manual click-through.
+- The full page flow was tested in a real browser (desktop and phone, light and dark mode). Live mode was not.
 
 ---
 
@@ -302,7 +311,8 @@ Fabric combines conversational AI with physician-written clinical logic. Pillo u
 
 ## 14. Submission checklist
 
-- [ ] Click through the full demo flow in a browser
+- [x] Full demo flow tested in a browser (desktop and phone, light and dark)
+- [ ] Click through it once yourself before recording
 - [ ] Write "How I built with AI" in your own words (README)
 - [ ] Fill in "Time spent" honestly (README)
 - [ ] Practise one live change (e.g. add an interaction rule + test)

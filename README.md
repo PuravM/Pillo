@@ -4,6 +4,8 @@
 
 > Prototype only. All data is synthetic. Not medical advice.
 
+![Pillo home page: Margaret's five pill bottles, with the two acetaminophen bottles flagged for up to 4,000 mg a day](docs/screenshot.png)
+
 ## Run it
 
 ```bash
@@ -15,7 +17,7 @@ npm test           # 11 tests: safety rules + AI guardrails
 
 Needs Node 22+. Runs in **mock mode** with no API key. To try live mode, copy `.env.example` to `.env` and add a free `GEMINI_API_KEY` (live mode is written but untested; use PNG/JPG label photos, since the bundled samples are SVG).
 
-**Demo path:** Use Margaret's 5 sample bottles → fix the lisinopril strength (AI read 40 mg, label says 10 mg) and tick each card → Use sample cardiology visit → Find medicine changes → Accept both → Check my medicines.
+**Demo path:** Try it with Margaret's bottles → Review: fix the lisinopril strength (AI read 40 mg, label says 10 mg; the card stays locked until you do) and confirm each card → Visit: Use sample cardiology visit → Find medicine changes → Accept both → Results: Check my medicines. Expect 2 urgent and 4 "check" flags. Use ↺ in the top bar to start again.
 
 **What's mocked:** label reading returns canned results for the 5 sample images; transcription always returns the sample visit; visit-change extraction is a keyword parser; the schedule is a template. Each mock imitates the output of a real Gemini call whose prompt is in `server/ai.js`.
 
@@ -36,7 +38,7 @@ In the demo, the cardiologist starts warfarin. Pillo then flags it in red agains
 
 ## Technical approach
 
-Node + Express server, plain HTML/JS front end, no database (state lives in the page).
+Node + Express server, plain HTML/CSS/JS front end, no build step, no database (the list is saved in the browser's localStorage). The page is a home screen that explains Pillo, then four tabs (Scan, Review, Visit, Results), built for older eyes: Lexend font, large buttons, a larger-text toggle, dark mode, WCAG AA contrast, and a one-page printout for the pharmacist.
 
 | Layer | File | Job |
 |---|---|---|
@@ -57,7 +59,8 @@ _TODO (write in your own words)._ Tools: Claude Code for research and coding. Ca
 
 - My first idea (a discharge-instructions explainer) turned out to be one of the most common hackathon projects, so I pivoted to medicines plus visit recording.
 - Design decision: an early version would let the model judge interactions; I moved every safety decision into fixed, tested rules, because a model that's wrong 1% of the time on a bleeding risk is not acceptable.
-- Add any place where you corrected the generated code.
+- While testing, I marked lisinopril as checked while it still showed the misread 40 mg. I had the confirm button locked until each unsure field is edited or confirmed.
+- The first UI worked but looked poor, so I redesigned it with Peel's design tokens and a home page, tabs and dark mode.
 
 ## Impact
 
@@ -68,7 +71,7 @@ _TODO (write in your own words)._ Tools: Claude Code for research and coding. Ca
 ## Limitations and risks
 
 - **Tiny rule set.** ~10 drugs and 5 interactions. A real product needs a licensed, maintained drug database (e.g., RxNorm and a clinical interaction source) reviewed by pharmacists.
-- **Misreads.** A misread strength is dangerous. Confirmation helps, but patients may tick without checking. Needs barcode/NDC lookup and pharmacy-record matching.
+- **Misreads.** A misread strength is dangerous. A card can't be confirmed until every field the AI was unsure about is edited or confirmed, but a patient can still confirm a wrong value. Needs barcode/NDC lookup and pharmacy-record matching.
 - **Missed or invented visit changes.** The quote check stops invented changes but not missed ones; recording also needs consent from everyone present.
 - **False reassurance.** "No flags" can be read as "safe". The page says otherwise, but this needs user testing.
 - **Before clinical use:** pharmacist review of all rules, HIPAA-compliant storage and AI vendor (BAA), accessibility and multilingual testing, and FDA software-as-a-medical-device assessment.
