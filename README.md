@@ -6,9 +6,9 @@ Pillo reads your pill bottle labels and your doctor's visit, keeps one checked l
 
 > Prototype only. All data is synthetic (fictional patient Margaret Ellis, 74). Not medical advice.
 
-**Demo video:** _add link_ · **Repo:** https://github.com/PuravM/Pillo
+**Demo video (3 min):** https://puravm.github.io/Pillo/ · **Repo:** https://github.com/PuravM/Pillo
 
-![Pillo home page: Margaret's five pill bottles, with the two acetaminophen bottles flagged for up to 4,000 mg a day](docs/screenshot.png)
+[![Watch the 3-minute demo: Pillo home page with Margaret's five pill bottles](docs/demo-thumb.jpg)](https://puravm.github.io/Pillo/)
 
 ## Problem
 
@@ -75,9 +75,9 @@ Node + Express server, plain HTML/CSS/JS page, no build step, no database (the l
 
 ## How I built with AI
 
-I used **Claude Code** for research, coding and testing. I chose the problem, made the product and safety decisions, and reviewed each step before moving on. Claude explained every file to me so I can change the code myself.
+I used **Perplexity** for research, coding and testing. I chose the problem, made the product and safety decisions, and reviewed each step before moving on. Claude explained every file to me so I can change the code myself.
 
-- **Research and idea.** Claude scanned healthcare hackathon winners and Fabric's product. My first idea, a discharge-instructions helper, turned out to be one of the most common hackathon projects. The second suggestion, a check-in tool with a nurse triage queue, was too close to what Fabric already builds, so I pushed for something more original. I landed on Pillo, inspired by Peel (HackMIT 2026), and added the visit recorder myself.
+- **Research and idea.** My first idea, a discharge-instructions helper, turned out to be one of the most common projects. The second suggestion, a check-in tool with a nurse triage queue, was too close to what Fabric already builds, so I pushed for something more original. I landed on Pillo sand added the visit recorder myself.
 - **Building.** Claude wrote the code in small steps: rules and tests first, then the AI layer with a mock mode (no API key needed), then the server and page. I decided early that the AI only reads and writes and never judges safety. Every flag comes from fixed rules in `server/rules.js` with tests, because a model that is wrong even 1% of the time about a bleeding risk is not acceptable.
 - **Where I corrected the AI.** While testing the generated page, I marked lisinopril as "checked" while it still showed 40 mg. That's the misread the mock plants on purpose (the label says 10 mg). The confirm step looked safe but let me skip the one field that mattered. I had Claude lock the confirm button until every field the AI was unsure about is edited or confirmed on its own.
 - **Design.** The first page worked but looked poor. I asked for a redesign based on Peel's look, a home page that explains the product, and tabs. Later I added dark mode, an easier-to-read font (Lexend) and a larger-text button for older users.
