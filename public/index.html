@@ -4,64 +4,310 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pillo</title>
+  <meta name="description" content="Pillo reads your pill bottles, listens to your doctor's visit, and flags medicines that clash or double up." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g transform='rotate(-45 16 16)'><rect x='3' y='10' width='26' height='12' rx='6' fill='%232B2118'/><path d='M16 10h7a6 6 0 0 1 0 12h-7z' fill='%23F7A325'/></g></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" />
+  <script>
+    // Pick the colour theme before the page draws, so it never flashes light first.
+    // A saved choice wins; otherwise follow the device setting.
+    document.documentElement.dataset.theme = localStorage.getItem('pillo-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <span class="logo">💊</span>
-      <div>
-        <h1>Pillo</h1>
-        <p class="tagline">Your medicines, checked and explained.</p>
-      </div>
-    </div>
-    <div class="meta">
-      <span id="mode" class="badge"></span>
-      <span class="patient">Margaret Ellis, 74 <em>(fictional)</em></span>
+<body data-view="home">
+  <a class="skip" href="#content">Skip to content</a>
+
+  <!-- ===== Top navigation (tabs become a bottom bar on phones) ===== -->
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Pillo home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <g transform="rotate(-45 16 16)">
+          <rect x="3" y="10" width="26" height="12" rx="6" fill="currentColor" />
+          <path d="M16 10h7a6 6 0 0 1 0 12h-7z" fill="var(--amber)" />
+        </g>
+      </svg>
+      <span>Pillo</span>
+    </a>
+
+    <nav class="tabs" aria-label="Main">
+      <a href="#home" data-tab="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>
+        <span>Home</span>
+      </a>
+      <a href="#scan" data-tab="scan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10" /></svg>
+        <span>Scan</span><b class="badge" id="badge-scan" hidden></b>
+      </a>
+      <a href="#review" data-tab="review">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>
+        <span>Review</span><b class="badge" id="badge-review" hidden></b>
+      </a>
+      <a href="#visit" data-tab="visit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        <span>Visit</span><b class="badge" id="badge-visit" hidden></b>
+      </a>
+      <a href="#results" data-tab="results">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6zM9 12l2 2 4-4" /></svg>
+        <span>Results</span><b class="badge" id="badge-results" hidden></b>
+      </a>
+    </nav>
+
+    <div class="who">
+      <button id="text-size" class="tool-btn" aria-pressed="false" title="Make text bigger">
+        <span aria-hidden="true">A<span class="big-a">A</span></span><span class="visually-hidden">Larger text</span>
+      </button>
+      <button id="theme" class="tool-btn" aria-pressed="false" title="Switch to dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        <span class="visually-hidden">Dark mode</span>
+      </button>
+      <button id="start-over" class="tool-btn" title="Clear everything and start again">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg>
+        <span class="visually-hidden">Start over</span>
+      </button>
+      <span id="mode" class="mode-chip"></span>
+      <span class="patient-chip" title="Fictional demo patient">
+        <span class="avatar" aria-hidden="true">ME</span>
+        <span>Margaret Ellis, 74</span>
+      </span>
     </div>
   </header>
 
-  <p class="disclaimer">Prototype with synthetic data. Not medical advice. In an emergency call 911.</p>
+  <main id="content">
+    <!-- ===== Home: what Pillo does ===== -->
+    <section class="view home" data-view="home" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 id="hero-title">Every pill bottle, checked together.</h1>
+          <p class="hero-lede">
+            Photograph your pill bottles and record your doctor's visit. Pillo spots medicines that clash or double up,
+            then gives you questions and a daily plan to take to your pharmacist.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#scan" data-demo="samples">Try it with Margaret's bottles</a>
+            <a class="btn secondary" href="#scan">Scan your own bottles</a>
+          </div>
+          <p class="hero-note">A prototype with a made-up patient. Not medical advice.</p>
+        </div>
 
-  <main>
-    <section id="step-scan">
-      <h2><span class="num">1</span> Scan your bottles</h2>
-      <p class="hint">Take a photo of each medicine label, including ones you buy without a prescription.</p>
-      <div class="row">
-        <label class="button">Upload label photos<input id="label-files" type="file" accept="image/*" multiple hidden /></label>
-        <button id="use-samples" class="secondary">Use Margaret's 5 sample bottles</button>
+        <!-- The shelf: one animation that shows the core idea -->
+        <figure class="shelf" role="img"
+          aria-label="Margaret's five medicine bottles. Pillo finds that two shop-bought pain relievers both contain acetaminophen, adding up to 4,000 mg a day.">
+          <div class="bottles">
+            <div class="bottle rx" style="--h: 150px; --i: 0">
+              <span class="cap"></span>
+              <span class="jar"><span class="tag"><b>Lisinopril</b><small>10 mg</small></span></span>
+            </div>
+            <div class="bottle rx" style="--h: 176px; --i: 1">
+              <span class="cap"></span>
+              <span class="jar"><span class="tag"><b>Metformin</b><small>500 mg</small></span></span>
+            </div>
+            <div class="bottle otc ibu" style="--h: 140px; --i: 2">
+              <span class="cap"></span>
+              <span class="jar"><span class="tag"><b>Ibuprofen</b><small>200 mg</small></span></span>
+            </div>
+            <div class="bottle otc pm hit" style="--h: 164px; --i: 3">
+              <span class="cap"></span>
+              <span class="jar"><span class="tag"><b>Nighttime relief</b><small>Acetaminophen 500 mg</small></span></span>
+            </div>
+            <div class="bottle otc es hit" style="--h: 184px; --i: 4">
+              <span class="cap"></span>
+              <span class="jar"><span class="tag"><b>Extra strength</b><small>Acetaminophen 500 mg</small></span></span>
+            </div>
+            <span class="beam" aria-hidden="true"></span>
+          </div>
+          <div class="shelf-board"></div>
+          <div class="bracket" aria-hidden="true"></div>
+          <figcaption class="finding">
+            <span class="chip red">Urgent</span>
+            <span><strong>Up to 4,000 mg of acetaminophen a day.</strong> Two shop-bought bottles share the same ingredient.</span>
+          </figcaption>
+        </figure>
       </div>
-      <div id="thumbs" class="thumbs"></div>
-      <p id="scan-status" class="status"></p>
+
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-dot">1</span>
+            <h3>Scan your bottles</h3>
+            <p>Take a photo of each label, including medicines you buy at the shop.</p>
+          </li>
+          <li>
+            <span class="step-dot">2</span>
+            <h3>Check what Pillo read</h3>
+            <p>AI can misread a label, so you compare each one with the bottle and tick it.</p>
+          </li>
+          <li>
+            <span class="step-dot">3</span>
+            <h3>Record your visit</h3>
+            <p>Pillo listens for medicine changes and quotes your doctor's exact words. You accept or reject each one.</p>
+          </li>
+          <li>
+            <span class="step-dot">4</span>
+            <h3>Get your check</h3>
+            <p>Fixed safety rules look for clashes and double doses. You get questions and a daily plan for your pharmacist.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="trust" aria-labelledby="trust-title">
+        <div class="trust-intro">
+          <h2 id="trust-title">The AI reads. Rules decide.</h2>
+          <p>
+            AI is good at reading messy labels and speech. It isn't trusted to judge what's safe. Every warning in
+            Pillo comes from written rules a pharmacist can read and test.
+          </p>
+        </div>
+        <ul class="promises">
+          <li>
+            <h3>You confirm everything</h3>
+            <p>Nothing is checked until you've compared it with the bottle. No visit change is applied until you accept it.</p>
+          </li>
+          <li>
+            <h3>Changes need a quote</h3>
+            <p>If Pillo can't find the doctor's words in the transcript, the change is thrown out.</p>
+          </li>
+          <li>
+            <h3>Unknown never means safe</h3>
+            <p>A medicine Pillo doesn't know, or a missing dose, is flagged as "can't check".</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="checks" aria-labelledby="checks-title">
+        <h2 id="checks-title">What Pillo looks for</h2>
+        <ul class="check-list">
+          <li><strong>Doubled ingredients</strong><span>The same ingredient hiding in two products.</span></li>
+          <li><strong>Daily limits</strong><span>Your daily acetaminophen, added up across every bottle.</span></li>
+          <li><strong>Risky pairs</strong><span>Like warfarin with ibuprofen, which raises bleeding risk.</span></li>
+          <li><strong>Age cautions</strong><span>Sleep aids that aren't recommended after 65.</span></li>
+        </ul>
+        <a class="btn primary" href="#scan" data-demo="samples">Try it with Margaret's bottles</a>
+      </section>
+
+      <footer class="site-foot">
+        <p>Pillo is a prototype that uses made-up data for a fictional patient, Margaret Ellis. It isn't medical advice.</p>
+        <p>In an emergency call 911. Poison Control: 1-800-222-1222.</p>
+      </footer>
     </section>
 
-    <section id="step-confirm">
-      <h2><span class="num">2</span> Check what Pillo read</h2>
-      <p class="hint">AI can misread labels. Compare each one with the bottle, fix anything wrong, then tick it.</p>
-      <div id="meds"></div>
-      <button id="add-med" class="secondary">+ Add a medicine by hand</button>
-    </section>
+    <!-- ===== App area: the four steps share one layout with a list on the side ===== -->
+    <div class="app">
+      <div class="app-main">
+        <!-- Step 1 -->
+        <section class="view" data-view="scan" aria-labelledby="scan-title" hidden>
+          <header class="view-head">
+            <p class="step-of">Step 1 of 4</p>
+            <h1 id="scan-title" tabindex="-1">Scan your bottles</h1>
+            <p class="lede">Take a photo of each medicine label, including ones you buy without a prescription.</p>
+          </header>
 
-    <section id="step-visit">
-      <h2><span class="num">3</span> Record your visit</h2>
-      <p class="hint">Record what your doctor or pharmacist says about your medicines. Pillo suggests updates; you decide.</p>
-      <div class="row">
-        <button id="record">● Record</button>
-        <label class="button secondary">Upload audio<input id="audio-file" type="file" accept="audio/*" hidden /></label>
-        <button id="use-sample-visit" class="secondary">Use sample cardiology visit</button>
+          <label class="dropzone" id="dropzone">
+            <input id="label-files" type="file" accept="image/*" multiple class="visually-hidden" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M12 8v8M8 12h8" /></svg>
+            <strong>Add label photos</strong>
+            <span>Drop them here, or click to choose from your device.</span>
+          </label>
+
+          <div class="or-line"><span>or</span></div>
+          <button id="use-samples" class="btn secondary wide">Use Margaret's 5 sample bottles</button>
+
+          <p id="scan-status" class="status" role="status"></p>
+          <div id="thumbs" class="tiles"></div>
+
+          <div class="view-foot">
+            <a class="btn primary" href="#review">Next: check what Pillo read</a>
+          </div>
+        </section>
+
+        <!-- Step 2 -->
+        <section class="view" data-view="review" aria-labelledby="review-title" hidden>
+          <header class="view-head">
+            <p class="step-of">Step 2 of 4</p>
+            <h1 id="review-title" tabindex="-1">Check what Pillo read</h1>
+            <p class="lede">AI can misread labels. Compare each one with the bottle, fix anything wrong, then mark it as checked.</p>
+          </header>
+
+          <div class="progress" id="review-progress" hidden>
+            <div class="progress-track"><span id="review-bar"></span></div>
+            <span id="review-count"></span>
+            <a id="review-next" class="btn primary small" href="#visit" hidden>Next: record your visit</a>
+          </div>
+
+          <div id="meds" class="med-stack"></div>
+          <button id="add-med" class="btn ghost">+ Add a medicine by hand</button>
+
+          <div class="view-foot">
+            <a class="btn secondary" href="#scan">Back</a>
+            <a class="btn primary" href="#visit">Next: record your visit</a>
+          </div>
+        </section>
+
+        <!-- Step 3 -->
+        <section class="view" data-view="visit" aria-labelledby="visit-title" hidden>
+          <header class="view-head">
+            <p class="step-of">Step 3 of 4</p>
+            <h1 id="visit-title" tabindex="-1">Record your visit</h1>
+            <p class="lede">Record what your doctor or pharmacist says about your medicines. Pillo suggests updates. You decide.</p>
+          </header>
+
+          <div class="recorder">
+            <button id="record" class="record-btn" aria-describedby="visit-status">
+              <span class="record-icon" aria-hidden="true"></span>
+              <span id="record-label">Record</span>
+            </button>
+            <div class="recorder-side">
+              <p class="recorder-tip">Ask your doctor first. Press stop when you're done.</p>
+              <div class="row">
+                <label class="btn secondary small">Upload audio<input id="audio-file" type="file" accept="audio/*" class="visually-hidden" /></label>
+                <button id="use-sample-visit" class="btn secondary small">Use sample cardiology visit</button>
+              </div>
+            </div>
+          </div>
+          <p id="visit-status" class="status" role="status"></p>
+
+          <label class="transcript">
+            <span>Transcript</span>
+            <textarea id="transcript" rows="8" placeholder="The transcript appears here. You can also type or paste it."></textarea>
+          </label>
+          <button id="find-changes" class="btn primary">Find medicine changes</button>
+
+          <div id="changes" class="change-stack" aria-live="polite"></div>
+
+          <div class="view-foot">
+            <a class="btn secondary" href="#review">Back</a>
+            <a class="btn primary" href="#results">Next: check my medicines</a>
+          </div>
+        </section>
+
+        <!-- Step 4 -->
+        <section class="view" data-view="results" aria-labelledby="results-title" hidden>
+          <header class="view-head">
+            <p class="step-of">Step 4 of 4</p>
+            <h1 id="results-title" tabindex="-1">Check my medicines</h1>
+            <p class="lede">Pillo checks your confirmed list with fixed safety rules, then makes a plan to take to your pharmacist.</p>
+          </header>
+
+          <p id="stale" class="stale" role="status" hidden>Your medicine list changed since this check. Check again to update the results.</p>
+          <div class="ready">
+            <p id="ready-text"></p>
+            <button id="check" class="btn primary">Check my medicines</button>
+          </div>
+
+          <div id="results"></div>
+        </section>
       </div>
-      <p id="visit-status" class="status"></p>
-      <textarea id="transcript" rows="7" placeholder="The transcript appears here. You can also type or paste it."></textarea>
-      <button id="find-changes">Find medicine changes</button>
-      <div id="changes"></div>
-    </section>
 
-    <section id="step-check">
-      <h2><span class="num">4</span> Check my medicines</h2>
-      <p class="hint">Pillo checks your confirmed list with fixed safety rules, then makes a plan to take to your pharmacist.</p>
-      <button id="check">Check my medicines</button>
-      <div id="results"></div>
-    </section>
+      <!-- Shown beside steps 1 to 3 -->
+      <aside class="list-panel" aria-labelledby="list-title">
+        <h2 id="list-title">Margaret's list</h2>
+        <div id="med-list"></div>
+      </aside>
+    </div>
   </main>
 
   <script src="app.js" type="module"></script>
