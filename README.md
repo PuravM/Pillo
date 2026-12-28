@@ -1,44 +1,64 @@
 # Pillo
 
-**Your medicines, checked and explained.** A patient-facing prototype (Track A).
+**Every pill bottle, checked together.** A patient-facing prototype (Track A) for the Fabric Engineering & AI Internship.
 
-> Prototype only. All data is synthetic. Not medical advice.
+Pillo reads your pill bottle labels and your doctor's visit, keeps one checked list of everything you take, and finds medicines that double up or clash. You get questions and a daily plan to take to your pharmacist.
+
+> Prototype only. All data is synthetic (fictional patient Margaret Ellis, 74). Not medical advice.
+
+**Demo video:** _add link_ · **Repo:** https://github.com/PuravM/Pillo
 
 ![Pillo home page: Margaret's five pill bottles, with the two acetaminophen bottles flagged for up to 4,000 mg a day](docs/screenshot.png)
 
-## Run it
+## Problem
+
+Margaret is 74. She takes five medicines: two from her family doctor and three she bought at the pharmacy. Two of the shop-bought ones, a sleep aid and a pain reliever, both contain acetaminophen. Taken as the labels allow, that's 4,000 mg a day, enough to damage her liver. Then her cardiologist starts warfarin, a blood thinner, not knowing she takes ibuprofen. Together they raise her risk of serious bleeding.
+
+Nobody sees the whole list:
+
+- **Shop-bought medicines aren't in any record.** No doctor prescribed them.
+- **Doctors work in separate systems.** Each sees only part of the picture.
+- **Changes happen after the visit.** A new prescription meets an old bottle at home, and patients forget what the doctor said.
+
+## Solution
+
+Pillo builds the list from what's actually in the cabinet, and checks it.
+
+1. **Scan.** Photograph each pill bottle. AI reads the medicine, strength, dose and prescriber.
+2. **Review.** Check each one against the bottle. Fields the AI wasn't sure about are highlighted, and the card can't be confirmed until you fix or confirm them.
+3. **Visit.** Record your appointment. AI suggests changes to your list ("start warfarin 5 mg"), each with the doctor's exact words. You accept or reject each one.
+4. **Results.** Fixed safety rules check for doubled ingredients, daily overdoses, risky pairs and age cautions. You get urgent warnings first, questions for your pharmacist, a daily plan and a printout.
+
+**The key idea: the AI reads, rules decide, people confirm.** The AI never judges what is safe. Every warning comes from written rules a pharmacist can read and test, and anything Pillo doesn't recognise is flagged "can't check", never treated as safe.
+
+![Pillo results: two urgent issues (4,000 mg of acetaminophen a day; warfarin with ibuprofen) and questions for the pharmacist](docs/results.png)
+
+## Try it (about 2 minutes)
 
 ```bash
 git clone https://github.com/PuravM/Pillo.git && cd Pillo
 npm install
-npm start          # http://localhost:3000
+npm start          # open http://localhost:3000
 npm test           # 11 tests: safety rules + AI guardrails
 ```
 
-Needs Node 22+. Runs in **mock mode** with no API key. To try live mode, copy `.env.example` to `.env` and add a free `GEMINI_API_KEY` (live mode is written but untested; use PNG/JPG label photos, since the bundled samples are SVG).
+Needs Node 22+. Runs in **mock mode** with no API key, so the demo works the same every time.
 
-**Demo path:** Try it with Margaret's bottles → Review: fix the lisinopril strength (AI read 40 mg, label says 10 mg; the card stays locked until you do) and confirm each card → Visit: Use sample cardiology visit → Find medicine changes → Accept both → Results: Check my medicines. Expect 2 urgent and 4 "check" flags. Use ↺ in the top bar to start again.
+| Tab | Do this | Notice |
+|---|---|---|
+| **Home** | Watch the shelf, then press **Try it with Margaret's bottles** | The two acetaminophen bottles get flagged: the problem in one picture |
+| **Scan** | Nothing; the 5 sample labels are read for you | Each label is read and added to Margaret's list |
+| **Review** | Lisinopril shows 40 mg, but its label photo says 10 mg. Change it to `lisinopril 10 mg`, then press **I checked this against the bottle** on each card | The button stays locked until you fix the field the AI was unsure about |
+| **Visit** | **Use sample cardiology visit** → **Find medicine changes** → **Accept** both | Each change quotes the doctor; nothing changes until you accept |
+| **Results** | **Check my medicines** | 2 urgent issues and 4 checks, questions for the pharmacist, a daily plan, **Print for my pharmacist** |
 
-**What's mocked:** label reading returns canned results for the 5 sample images; transcription always returns the sample visit; visit-change extraction is a keyword parser; the schedule is a template. Each mock imitates the output of a real Gemini call whose prompt is in `server/ai.js`.
+The top bar has **AA** (larger text), a moon (dark mode) and **↺** (start over). Your progress is saved in the browser, so press ↺ for a fresh demo.
 
-## Problem
-
-Older adults often take 5+ medicines from different prescribers plus over-the-counter products, and no one sees the whole list. Two common, preventable harms: the **same ingredient in two products** (acetaminophen in a sleep aid *and* a pain reliever, leading to liver damage) and **dangerous combinations** (a new blood thinner while still taking ibuprofen the cardiologist didn't know about). Medication changes also get lost between the visit and home: patients forget what was said.
-
-## Solution
-
-One flow that keeps a single, accurate medicine list and checks it:
-
-1. **Scan** pill bottle labels. AI reads drug, strength, dose, frequency, prescriber.
-2. **Confirm.** The patient checks each one against the bottle. Fields the AI was unsure about are highlighted.
-3. **Record the visit.** AI transcribes it and proposes list changes ("start warfarin 5 mg"), each with the exact quote it came from. The patient accepts or rejects each one.
-4. **Check.** Fixed rules flag duplicates, daily-maximum overdoses, interactions and age cautions, then Pillo produces a plain-language schedule and **questions to ask the pharmacist**, printable.
-
-In the demo, the cardiologist starts warfarin. Pillo then flags it in red against the ibuprofen Margaret buys over the counter, and flags that her two acetaminophen products add up to 4,000 mg a day.
+**What's mocked:** label reading returns canned results for the 5 sample images; transcription always returns the sample visit; visit changes come from a keyword parser; the schedule is a template. Each mock stands in for a real Gemini call whose prompt is in `server/ai.js`. To try live mode, copy `.env.example` to `.env` and add a free `GEMINI_API_KEY` (written but untested; use PNG/JPG photos).
 
 ## Technical approach
 
-Node + Express server, plain HTML/CSS/JS front end, no build step, no database (the list is saved in the browser's localStorage). The page is a home screen that explains Pillo, then four tabs (Scan, Review, Visit, Results), built for older eyes: Lexend font, large buttons, a larger-text toggle, dark mode, WCAG AA contrast, and a one-page printout for the pharmacist.
+Node + Express server, plain HTML/CSS/JS page, no build step, no database (the list is saved in the browser's localStorage). The page is built for older eyes: Lexend font, 56 px buttons, a larger-text toggle, dark mode, WCAG AA contrast, visible keyboard focus and a one-page printout.
 
 | Layer | File | Job |
 |---|---|---|
@@ -55,12 +75,12 @@ Node + Express server, plain HTML/CSS/JS front end, no build step, no database (
 
 ## How I built with AI
 
-_TODO (write in your own words)._ Tools: Claude Code for research and coding. Candidate correction moments:
+I used **Claude Code** for research, coding and testing. I chose the problem, made the product and safety decisions, and reviewed each step before moving on. Claude explained every file to me so I can change the code myself.
 
-- My first idea (a discharge-instructions explainer) turned out to be one of the most common hackathon projects, so I pivoted to medicines plus visit recording.
-- Design decision: an early version would let the model judge interactions; I moved every safety decision into fixed, tested rules, because a model that's wrong 1% of the time on a bleeding risk is not acceptable.
-- While testing, I marked lisinopril as checked while it still showed the misread 40 mg. I had the confirm button locked until each unsure field is edited or confirmed.
-- The first UI worked but looked poor, so I redesigned it with Peel's design tokens and a home page, tabs and dark mode.
+- **Research and idea.** Claude scanned healthcare hackathon winners and Fabric's product. My first idea, a discharge-instructions helper, turned out to be one of the most common hackathon projects. The second suggestion, a check-in tool with a nurse triage queue, was too close to what Fabric already builds, so I pushed for something more original. I landed on Pillo, inspired by Peel (HackMIT 2026), and added the visit recorder myself.
+- **Building.** Claude wrote the code in small steps: rules and tests first, then the AI layer with a mock mode (no API key needed), then the server and page. I decided early that the AI only reads and writes and never judges safety. Every flag comes from fixed rules in `server/rules.js` with tests, because a model that is wrong even 1% of the time about a bleeding risk is not acceptable.
+- **Where I corrected the AI.** While testing the generated page, I marked lisinopril as "checked" while it still showed 40 mg. That's the misread the mock plants on purpose (the label says 10 mg). The confirm step looked safe but let me skip the one field that mattered. I had Claude lock the confirm button until every field the AI was unsure about is edited or confirmed on its own.
+- **Design.** The first page worked but looked poor. I asked for a redesign based on Peel's look, a home page that explains the product, and tabs. Later I added dark mode, an easier-to-read font (Lexend) and a larger-text button for older users.
 
 ## Impact
 
@@ -86,4 +106,8 @@ _TODO (write in your own words)._ Tools: Claude Code for research and coding. Ca
 
 ## Time spent
 
-_TODO: honest total._
+About **2¼ hours** in total:
+
+- **Research and choosing the idea:** about 15 minutes
+- **Core prototype** (rules, tests, AI layer, server, page, README): about 1 hour
+- **UI redesign, UX fixes and dark mode** (after the prototype worked): about 1 hour

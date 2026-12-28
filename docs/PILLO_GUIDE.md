@@ -313,8 +313,9 @@ Fabric combines conversational AI with physician-written clinical logic. Pillo u
 
 - [x] Full demo flow tested in a browser (desktop and phone, light and dark)
 - [ ] Click through it once yourself before recording
-- [ ] Write "How I built with AI" in your own words (README)
-- [ ] Fill in "Time spent" honestly (README)
+- [x] Write "How I built with AI" (README)
+- [x] Fill in "Time spent" (README): about 2¼ hours
+- [ ] Add the demo video link at the top of the README
 - [ ] Practise one live change (e.g. add an interaction rule + test)
 - [ ] Record the 3–5 minute video
 - [ ] Repo is public (or grant access to `bradhess-fabric` and `xiaoyumiaostack`)
