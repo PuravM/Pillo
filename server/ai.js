@@ -127,12 +127,16 @@ function mockExtract(transcript) {
     const mg = lower.match(/(\d+(?:\.\d+)?)\s*mg/);
     const times = /twice|two times/.test(lower) ? 2 : /three times/.test(lower) ? 3 : /once/.test(lower) ? 1 : null;
     const ingredient = normalizeIngredient(drug);
+    // Short, plain directions for the schedule (the full sentence stays in `quote`).
+    const howOften = { 1: 'once a day', 2: 'twice a day', 3: 'three times a day' }[times];
+    const when = /evening/.test(lower) ? 'in the evening' : /bedtime|at night/.test(lower) ? 'at bedtime' : '';
+    const directions = [mg ? `Take ${mg[1]} mg` : 'Take as your doctor said', howOften, when].filter(Boolean).join(' ');
     changes.push({
       action,
       drugName: ingredient.charAt(0).toUpperCase() + ingredient.slice(1),
       mg: mg ? Number(mg[1]) : null,
       timesPerDay: times,
-      directions: s.replace(/^doctor:\s*/i, ''),
+      directions,
       quote: s.replace(/^doctor:\s*/i, ''),
     });
   }
